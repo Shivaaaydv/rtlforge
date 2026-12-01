@@ -38,13 +38,13 @@ export function showOnboarding({ allowClose = false } = {}) {
     if (!n) { input.focus(); return; }
     createProfile(n);
     close();
-    location.hash = '#/';
-    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    try { sessionStorage.setItem('rtlforge.flash', `Welcome, ${esc(n)}! Your journey starts at 0 XP.`); } catch { /* ignore */ }
+    location.reload();
   });
   wrap.querySelectorAll('[data-id]').forEach((b) => b.addEventListener('click', () => {
     switchProfile(b.dataset.id);
     close();
-    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    location.reload();
   }));
   if (allowClose) {
     wrap.querySelector('.modal-x').addEventListener('click', close);

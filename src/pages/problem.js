@@ -13,7 +13,7 @@ import { toBin, toHex } from '../engine/value.js';
 export function renderProblem(app, id) {
   const p = byId.get(id);
   if (!p) {
-    app.innerHTML = `<div class="container" style="padding:100px 0;text-align:center"><h1>Problem not found</h1><a class="btn btn-primary" href="#/problems">All problems</a></div>`;
+    app.innerHTML = `<div class="container" style="padding:100px 0;text-align:center"><h1>Problem not found</h1><a class="btn btn-primary" href="problems.html">All problems</a></div>`;
     return;
   }
   const idx = PROBLEMS.indexOf(p);
@@ -25,13 +25,13 @@ export function renderProblem(app, id) {
   app.innerHTML = `
   <div class="ws">
     <div class="ws-top">
-      <div class="crumb"><a href="#/problems">Problems</a><span>/</span><a href="#/problems/${track.id}">${track.title}</a></div>
+      <div class="crumb"><a href="problems.html">Problems</a><span>/</span><a href="problems.html?track=${track.id}">${track.title}</a></div>
       <h1>${String(p.n).padStart(2, '0')}. ${esc(p.title)}</h1>
       <span class="diff ${p.difficulty}">${p.difficulty}</span>
       <span id="solvedChip"></span>
       <span class="spacer"></span>
-      <a class="icon-btn" ${prev ? `href="#/p/${prev.id}"` : 'aria-disabled="true" style="opacity:.4"'} title="Previous problem">${icon('left', 16)}</a>
-      <a class="icon-btn" ${next ? `href="#/p/${next.id}"` : 'aria-disabled="true" style="opacity:.4"'} title="Next problem">${icon('right', 16)}</a>
+      <a class="icon-btn" ${prev ? `href="problem.html?id=${prev.id}"` : 'aria-disabled="true" style="opacity:.4"'} title="Previous problem">${icon('left', 16)}</a>
+      <a class="icon-btn" ${next ? `href="problem.html?id=${next.id}"` : 'aria-disabled="true" style="opacity:.4"'} title="Next problem">${icon('right', 16)}</a>
     </div>
     <div class="ws-body" id="wsBody">
       <div class="pane left">
@@ -274,7 +274,7 @@ export function renderProblem(app, id) {
     } else if (r.status === 'pass') {
       const g = r.gained ? `+${r.gained} XP` : '';
       html += `<div class="verdict pass"><div class="big">${icon('check', 26, 3)}</div><div><h3>${r.mode === 'run' ? 'Sample tests passed' : 'Accepted — design verified!'}</h3><p>${r.total} / ${r.total} ${p.test.type === 'seq' ? 'cycles' : 'test vectors'} match the reference in ${r.ms.toFixed(0)} ms.${r.mode === 'run' ? ' Now hit Submit for the full test suite.' : ''}</p></div><span class="xpgain">${g}</span></div>`;
-      if (r.mode === 'submit') html += `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">${next ? `<a class="btn btn-primary btn-sm" href="#/p/${next.id}">Next: ${esc(next.title)} ${icon('arrow', 14)}</a>` : ''}<button class="btn btn-ghost btn-sm" data-goto="solution">${icon('book', 14)} Compare with reference</button></div>`;
+      if (r.mode === 'submit') html += `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">${next ? `<a class="btn btn-primary btn-sm" href="problem.html?id=${next.id}">Next: ${esc(next.title)} ${icon('arrow', 14)}</a>` : ''}<button class="btn btn-ghost btn-sm" data-goto="solution">${icon('book', 14)} Compare with reference</button></div>`;
     } else {
       html += `<div class="verdict fail"><div class="big">${icon('x', 26, 3)}</div><div><h3>Mismatch found</h3><p>${r.mismatches} of ${r.total} ${p.test.type === 'seq' ? 'cycles' : 'vectors'} differ from the expected output. First mismatch at t = ${r.firstMismatch?.time ?? '?'}${p.test.type === 'seq' ? ` (cycle ${r.firstMismatch?.step})` : ''}.</p></div></div>`;
       html += `<div class="stat-row"><div class="stat"><b>${r.total - r.mismatches}</b><span>matching</span></div><div class="stat"><b style="color:var(--red)">${r.mismatches}</b><span>mismatches</span></div><div class="stat"><b>${(Math.floor(((r.total - r.mismatches) / Math.max(1, r.total)) * 1000) / 10).toFixed(1)}%</b><span>accuracy</span></div></div>`;
@@ -357,6 +357,12 @@ export function renderProblem(app, id) {
 
   renderLeft();
   renderRight();
+
+  // multi-page: persist the draft when the learner leaves this page
+  window.addEventListener('pagehide', () => {
+    const code = ed.get();
+    if (code !== p.starter && profileId() === owner) setDraft(p.id, code);
+  });
 
   return () => {
     window.removeEventListener('keydown', keyHandler);

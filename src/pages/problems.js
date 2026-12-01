@@ -16,8 +16,8 @@ export function renderProblems(app, trackId) {
   <div class="container plist-wrap">
     <aside class="side">
       <div class="lbl">Tracks</div>
-      <a href="#/problems" class="${!trackId ? 'active' : ''}">All tracks <small>${PROBLEMS.length}</small></a>
-      ${TRACKS.map((t) => { const pr = trackProgress(t.id); return `<a href="#/problems/${t.id}" class="${trackId === t.id ? 'active' : ''}">${t.title} <small>${pr.done}/${pr.total}</small></a>`; }).join('')}
+      <a href="problems.html" class="${!trackId ? 'active' : ''}">All tracks <small>${PROBLEMS.length}</small></a>
+      ${TRACKS.map((t) => { const pr = trackProgress(t.id); return `<a href="problems.html?track=${t.id}" class="${trackId === t.id ? 'active' : ''}">${t.title} <small>${pr.done}/${pr.total}</small></a>`; }).join('')}
     </aside>
     <div>
       <div class="toolbar">
@@ -51,7 +51,7 @@ export function renderProblems(app, trackId) {
           <div class="prog">${pr.done}/${pr.total} solved<div class="bar"><i style="width:${pr.pct}%"></i></div></div></div>
         ${ps.map((p) => {
           const s = status(p.id);
-          return `<a class="prow" href="#/p/${p.id}">
+          return `<a class="prow" href="problem.html?id=${p.id}">
             <span class="st ${s}">${s === 'done' ? icon('check', 15, 3) : String(p.n).padStart(2, '0')}</span>
             <div><b>${esc(p.title)}</b><span class="s">${esc(p.summary)}</span></div>
             <span class="xp">+${p.xp} XP</span>

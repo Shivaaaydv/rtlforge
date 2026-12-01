@@ -180,7 +180,7 @@ const dec = (s) => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/
 
 export function renderPlayground(app) {
   let code = null;
-  const m = location.hash.match(/[?&]code=([^&]+)/);
+  const m = location.hash.match(/(?:^#|[?&])code=([^&]+)/);
   if (m) { try { code = dec(m[1]); } catch { /* bad link */ } }
   if (!code) code = getPlayground();
   if (!code) code = EXAMPLES['Counter + testbench'];
@@ -218,7 +218,7 @@ export function renderPlayground(app) {
     e.target.value = '';
   });
   $('#share').addEventListener('click', () => {
-    const url = `${location.origin}${location.pathname}#/playground?code=${enc(ed.get())}`;
+    const url = `${new URL('playground.html', location.href).href}#code=${enc(ed.get())}`;
     navigator.clipboard?.writeText(url).then(() => toast(`${icon('check', 16)} Share link copied`), () => prompt('Copy this link:', url));
   });
   $('#run').addEventListener('click', () => run());

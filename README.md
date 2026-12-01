@@ -31,12 +31,27 @@ npm run build     # production build in dist/
 
 The workflow in `.github/workflows/deploy.yml` builds the site and publishes it to **GitHub Pages** on every push to `main`. Turn it on once under **Settings → Pages → Source: GitHub Actions**.
 
+## Pages
+
+| Page | URL |
+|---|---|
+| Home | `index.html` |
+| All problems (filter by track) | `problems.html`, `problems.html?track=fsm` |
+| Problem workspace | `problem.html?id=uart-tx` |
+| Playground | `playground.html` |
+| Verilog field guide | `learn.html` |
+| How to use RTLForge | `guide.html` |
+| Dashboard | `dashboard.html` |
+
 ## Project layout
 
 ```
 src/engine/      Verilog lexer, parser, elaborator, simulator and grader
 src/data/        Problem bank (specs, concepts, hints, reference solutions, test plans)
-src/pages/       Home, Problems, Problem workspace, Playground, Dashboard, Learn
+*.html           One HTML file per page (Vite multi-page build)
+src/entries/     Entry script for each page
+src/layout.js    Shared navigation, profile menu and onboarding
+src/pages/       Home, Problems, Problem workspace, Playground, Dashboard, Learn, Guide
 src/ui/          Editor (CodeMirror 6), waveform viewer, SVG diagrams, markdown
 tests/           Node test suites for the engine and every problem
 ```

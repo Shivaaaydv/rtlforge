@@ -40,9 +40,10 @@ export function renderHome(app) {
         <h1>Forge real <span class="grad-text">RTL&nbsp;skills</span>, one circuit at a time.</h1>
         <p class="lead">${PROBLEMS.length} hands-on VLSI design problems — from logic gates to UART, FIFOs and arbiters. Write Verilog, simulate instantly in your browser, debug with waveforms, and track every step of your progress.</p>
         <div class="hero-ctas">
-          <a class="btn btn-primary" href="#/p/${next.id}">${solved ? 'Continue practising' : 'Start your first problem'} ${icon('arrow', 18)}</a>
-          <a class="btn btn-ghost" href="#/playground">${icon('terminal', 18)} Open playground</a>
+          <a class="btn btn-primary" href="problem.html?id=${next.id}">${solved ? 'Continue practising' : 'Start your first problem'} ${icon('arrow', 18)}</a>
+          <a class="btn btn-ghost" href="playground.html">${icon('terminal', 18)} Open playground</a>
         </div>
+        <p class="newhere">New here? <a href="guide.html">Read the 2-minute guide →</a></p>
         <div class="hero-proof">
           <div><b>${PROBLEMS.length}</b><span>real design problems</span></div>
           <div><b>${TRACKS.length}</b><span>structured tracks</span></div>
@@ -95,7 +96,7 @@ export function renderHome(app) {
       <div class="track-grid">
         ${TRACKS.map((t) => {
           const pr = trackProgress(t.id);
-          return `<a class="track-card" href="#/problems/${t.id}">
+          return `<a class="track-card" href="problems.html?track=${t.id}">
             <div class="top"><div class="ticon">${icon(t.icon, 26)}</div><div><h3>${t.title}</h3><div class="lvl">${t.level} · ${problemsOf(t.id).length} problems</div></div></div>
             <p>${t.blurb}</p>
             <div class="bar"><i style="width:${pr.pct}%"></i></div>
@@ -141,9 +142,9 @@ export function renderHome(app) {
         <p>Not toy puzzles — the blocks you'll find inside every SoC, with specs written the way design documents are.</p>
       </div>
       <div class="showcase">
-        ${featured.map((p) => `<a class="show-item" href="#/p/${p.id}"><span class="n">#${String(p.n).padStart(2, '0')}</span><div><b>${p.title}</b><span>${p.summary}</span></div></a>`).join('')}
+        ${featured.map((p) => `<a class="show-item" href="problem.html?id=${p.id}"><span class="n">#${String(p.n).padStart(2, '0')}</span><div><b>${p.title}</b><span>${p.summary}</span></div></a>`).join('')}
       </div>
-      <div style="text-align:center;margin-top:28px"><a class="btn btn-ghost" href="#/problems">Browse all ${PROBLEMS.length} problems ${icon('arrow', 16)}</a></div>
+      <div style="text-align:center;margin-top:28px"><a class="btn btn-ghost" href="problems.html">Browse all ${PROBLEMS.length} problems ${icon('arrow', 16)}</a></div>
     </div>
   </section>
 
@@ -151,7 +152,7 @@ export function renderHome(app) {
     <div class="container">
       <div class="cta-band">
         <div><h2>Your first circuit is 60 seconds away.</h2><p>No sign-up. Progress is saved in your browser — export it any time.</p></div>
-        <a class="btn btn-white" href="#/p/${next.id}" style="--bh:52px;padding:0 26px">Start forging ${icon('arrow', 18)}</a>
+        <a class="btn btn-white" href="problem.html?id=${next.id}" style="--bh:52px;padding:0 26px">Start forging ${icon('arrow', 18)}</a>
       </div>
     </div>
   </section>
@@ -159,8 +160,10 @@ export function renderHome(app) {
 }
 
 export function footer() {
-  return `<footer class="footer"><div class="container">
-    <div style="display:flex;align-items:center;gap:10px"><img src="./favicon.svg" width="22" height="22" alt=""/><b style="color:var(--ink)">RTLForge</b><span>· Practice Verilog on real silicon problems</span></div>
-    <div style="display:flex;gap:18px;flex-wrap:wrap"><a href="#/problems">Problems</a><a href="#/playground">Playground</a><a href="#/reference">Learn</a><a href="#/dashboard">Dashboard</a></div>
+  return `<footer class="footer"><div class="container fgrid">
+    <div class="fbrand"><a class="brand" href="./"><img src="./favicon.svg" width="26" height="26" alt=""/><span>RTL<b>Forge</b></span></a><p>Practice Verilog on real silicon problems — free, in your browser.</p></div>
+    <div><h4>Practice</h4><a href="problems.html">All problems</a><a href="problems.html?track=basics">Start with Foundations</a><a href="problems.html?track=soc">Interview designs</a><a href="playground.html">Playground</a></div>
+    <div><h4>Learn</h4><a href="guide.html">How to use RTLForge</a><a href="learn.html">Verilog field guide</a><a href="guide.html#faq">Common questions</a></div>
+    <div><h4>You</h4><a href="dashboard.html">Dashboard</a><a href="dashboard.html#learners">Learners on this device</a></div>
   </div></footer>`;
 }

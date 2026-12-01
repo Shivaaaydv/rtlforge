@@ -64,13 +64,13 @@ export function renderDashboard(app) {
             <div><b>${streak()}</b><span>day streak</span></div>
             <div><b>${attempts}</b><span>submissions</span></div>
           </div>
-          <a class="btn btn-white btn-sm" style="margin-top:20px;width:100%" href="#/p/${nx.id}">Next up: ${esc(nx.title)} ${icon('arrow', 14)}</a>
+          <a class="btn btn-white btn-sm" style="margin-top:20px;width:100%" href="problem.html?id=${nx.id}">Next up: ${esc(nx.title)} ${icon('arrow', 14)}</a>
         </div>
         <div class="dcard" style="margin-top:20px">
           <h3>By difficulty</h3>
           ${['Easy', 'Medium', 'Hard'].map((d) => `<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:6px"><span class="diff ${d}">${d}</span><span class="mono muted">${by[d]} / ${tot[d]}</span></div><div class="bar"><i style="width:${(by[d] / tot[d]) * 100}%"></i></div></div>`).join('')}
         </div>
-        <div class="dcard">
+        <div class="dcard" id="learners">
           <h3>Learners on this device</h3>
           <div class="learners">${listProfiles().map((lp) => `<div class="learner ${lp.id === currentProfile()?.id ? 'cur' : ''}"><span class="lvl sm">${esc(lp.name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase())}</span><div><b>${esc(lp.name)}</b><span class="m">${lp.id === currentProfile()?.id ? 'Active now' : 'Joined ' + new Date(lp.created).toLocaleDateString()}</span></div><div class="act">${lp.id === currentProfile()?.id ? '' : `<button class="btn btn-ghost btn-xs" data-sw="${lp.id}">Switch</button>`}<button class="icon-btn" data-del="${lp.id}" title="Delete this learner">${icon('x', 15)}</button></div></div>`).join('') || '<p class="muted" style="margin:0">No learner profile yet.</p>'}</div>
           <button class="btn btn-ghost btn-sm" id="newL" style="margin-top:12px;width:100%">${icon('sparkle', 15)} New learner — start from scratch</button>
@@ -89,8 +89,8 @@ export function renderDashboard(app) {
         </div>
       </div>
       <div>
-        <div class="dcard"><h3>Track progress <a href="#/problems" style="font-size:13px;font-weight:600">All problems →</a></h3>
-          <div class="rings">${TRACKS.map((t) => { const pr = trackProgress(t.id); return `<a class="ring" href="#/problems/${t.id}">${ring(pr.pct)}<b>${t.title}</b><span>${pr.done}/${pr.total} solved</span></a>`; }).join('')}</div>
+        <div class="dcard"><h3>Track progress <a href="problems.html" style="font-size:13px;font-weight:600">All problems →</a></h3>
+          <div class="rings">${TRACKS.map((t) => { const pr = trackProgress(t.id); return `<a class="ring" href="problems.html?track=${t.id}">${ring(pr.pct)}<b>${t.title}</b><span>${pr.done}/${pr.total} solved</span></a>`; }).join('')}</div>
         </div>
         <div class="dcard"><h3>Activity <span class="muted" style="font-size:12.5px;font-weight:500">last 22 weeks</span></h3>
           <div class="heat">${days.join('')}</div>
@@ -100,7 +100,7 @@ export function renderDashboard(app) {
           <div class="badges">${badges().map((b) => `<div class="bdg ${b.on ? 'on' : ''}"><div class="em">${icon(b.icon, 22)}</div><b>${b.title}</b><span>${b.desc}</span></div>`).join('')}</div>
         </div>
         <div class="dcard"><h3>Recent submissions</h3>
-          <div class="recent">${st.history.length ? st.history.slice(0, 12).map((h) => { const p = byId.get(h.id); if (!p) return ''; const col = h.status === 'pass' ? 'var(--g500)' : h.status === 'fail' ? 'var(--red)' : 'var(--amber)'; return `<a href="#/p/${p.id}"><span class="dotk" style="background:${col}"></span><span>${esc(p.title)}</span><span class="muted" style="font-size:12.5px">${h.status === 'pass' ? 'Accepted' : h.status === 'fail' ? 'Wrong output' : 'Error'}</span><time>${ago(h.at)}</time></a>`; }).join('') : `<div class="empty" style="min-height:100px">No submissions yet — <a href="#/p/${nx.id}">solve your first problem</a>.</div>`}</div>
+          <div class="recent">${st.history.length ? st.history.slice(0, 12).map((h) => { const p = byId.get(h.id); if (!p) return ''; const col = h.status === 'pass' ? 'var(--g500)' : h.status === 'fail' ? 'var(--red)' : 'var(--amber)'; return `<a href="problem.html?id=${p.id}"><span class="dotk" style="background:${col}"></span><span>${esc(p.title)}</span><span class="muted" style="font-size:12.5px">${h.status === 'pass' ? 'Accepted' : h.status === 'fail' ? 'Wrong output' : 'Error'}</span><time>${ago(h.at)}</time></a>`; }).join('') : `<div class="empty" style="min-height:100px">No submissions yet — <a href="problem.html?id=${nx.id}">solve your first problem</a>.</div>`}</div>
         </div>
       </div>
     </div>
