@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RTLForge — Practice Verilog on Real Silicon Problems</title>
+    <meta name="description" content="RTLForge is a free, in-browser Verilog practice platform: 59 real VLSI design problems, instant simulation with waveforms, auto-grading and progress tracking." />
+    <meta name="theme-color" content="#039855" />
+    <meta property="og:title" content="RTLForge — Practice Verilog on Real Silicon Problems" />
+    <meta property="og:description" content="Write RTL, simulate in your browser, see waveforms, and track your progress — from logic gates to UART, FIFO and arbiters." />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  </head>
+  <body>
+    <header class="nav" id="nav">
+      <div class="nav-inner">
+        <a class="brand" href="#/" aria-label="RTLForge home">
+          <img src="./favicon.svg" alt="" width="30" height="30" />
+          <span>RTL<b>Forge</b></span>
+        </a>
+        <nav class="nav-links" id="navLinks">
+          <a href="#/problems" data-nav="problems">Problems</a>
+          <a href="#/playground" data-nav="playground">Playground</a>
+          <a href="#/reference" data-nav="reference">Learn</a>
+          <a href="#/dashboard" data-nav="dashboard">Dashboard</a>
+        </nav>
+        <div class="nav-right">
+          <a class="xp-chip" href="#/dashboard" id="xpChip" title="Your progress"></a>
+          <a class="btn btn-primary btn-sm nav-cta" href="#/problems">Start practising</a>
+          <button class="nav-burger" id="burger" aria-label="Menu"><span></span><span></span></button>
+        </div>
+      </div>
+    </header>
+    <main id="app"></main>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
