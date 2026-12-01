@@ -1,5 +1,6 @@
 import { PROBLEMS, byId, trackById } from '../data/index.js';
-import { getDraft, setDraft, clearDraft, recordSubmission, markViewed, isSolved, getState, level, profileId } from '../store.js';
+import { getDraft, setDraft, clearDraft, recordSubmission, markViewed, isSolved, getState, level, profileId, resetProblem } from '../store.js';
+import { confirmDialog } from '../ui/confirm.js';
 import { icon } from '../ui/icons.js';
 import { md, esc, highlight } from '../ui/md.js';
 import { blockDiagram, gateSymbol, muxSymbol, dffSymbol, fsmDiagram } from '../ui/diagrams.js';
@@ -77,7 +78,20 @@ export function renderProblem(app, id) {
   let waveCtl = null;
 
   const updateSolvedChip = () => {
-    $('#solvedChip').innerHTML = isSolved(p.id) ? `<span class="chip green">${icon('check', 12, 3)} Solved</span>` : '';
+    const el = $('#solvedChip');
+    el.innerHTML = isSolved(p.id) ? `<span class="chip green">${icon('check', 12, 3)} Solved</span><button class="again" id="again" title="Mark unsolved and start this problem again">${icon('reset', 13)} Solve again</button>` : '';
+    el.querySelector('#again')?.addEventListener('click', async () => {
+      const ok = await confirmDialog({ title: 'Solve this problem again?', body: `"${esc(p.title)}" will be marked unsolved, its XP removed and the editor reset to the starter code. Submit again to earn the XP back.`, ok: 'Start again', danger: true });
+      if (!ok) return;
+      resetProblem(p.id);
+      ed.set(p.starter);
+      clearDraft(p.id);
+      last = null;
+      updateSolvedChip();
+      renderRight();
+      if (ltab === 'solution') renderLeft();
+      toast(`${icon('reset', 16)} Fresh start — the problem is unsolved again`);
+    });
   };
   updateSolvedChip();
 

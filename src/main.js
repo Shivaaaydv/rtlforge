@@ -13,7 +13,9 @@ import { renderProblem } from './pages/problem.js';
 import { renderPlayground } from './pages/playground.js';
 import { renderDashboard } from './pages/dashboard.js';
 import { renderReference } from './pages/reference.js';
-import { onChange, level, xp, streak, hasProfile, currentProfile, listProfiles, switchProfile } from './store.js';
+import { onChange, level, xp, streak, hasProfile, currentProfile, listProfiles, switchProfile, resetProgress } from './store.js';
+import { confirmDialog } from './ui/confirm.js';
+import { toast } from './ui/fx.js';
 import { showOnboarding } from './ui/onboard.js';
 import { esc } from './ui/md.js';
 import { icon } from './ui/icons.js';
@@ -68,7 +70,8 @@ function renderMenu() {
     <div class="pd-head"><span class="lvl big">${esc(initials(cp?.name))}</span><div><b>${esc(cp?.name || '')}</b><span>Level ${l.n} · ${l.title}</span></div></div>
     <a href="#/dashboard">${icon('chart', 16)} My dashboard</a>
     ${listProfiles().filter((p) => p.id !== cp?.id).map((p) => `<button data-switch="${p.id}"><span class="lvl sm">${esc(initials(p.name))}</span> Switch to ${esc(p.name)}</button>`).join('')}
-    <button data-new>${icon('sparkle', 16)} New learner (start from scratch)</button>`;
+    <button data-new>${icon('sparkle', 16)} New learner (start from scratch)</button>
+    <button data-reset class="danger">${icon('reset', 16)} Reset my progress</button>`;
 }
 const pdrop = document.getElementById('pdrop');
 const toggleMenu = (show) => {
@@ -87,6 +90,14 @@ pdrop.addEventListener('click', (e) => {
   toggleMenu(false);
   if (b.dataset.switch) { switchProfile(b.dataset.switch); route(); }
   if (b.dataset.new !== undefined) showOnboarding({ allowClose: true });
+  if (b.dataset.reset !== undefined) {
+    confirmDialog({ title: 'Reset all progress?', body: 'Your XP, solved problems, badges, streak and saved code will go back to zero so you can solve everything again.', ok: 'Yes, reset everything', danger: true }).then((ok) => {
+      if (!ok) return;
+      resetProgress();
+      route();
+      toast(`${icon('reset', 16)} Progress reset — every problem is unsolved again`);
+    });
+  }
 });
 document.addEventListener('click', (e) => { if (!e.target.closest('#pmenu')) toggleMenu(false); });
 

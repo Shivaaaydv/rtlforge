@@ -1,6 +1,7 @@
 import { PROBLEMS, TRACKS, byId } from '../data/index.js';
 import { getState, xp, level, streak, trackProgress, badges, setName, exportProgress, importProgress, resetProgress, nextUnsolved, hasProfile, listProfiles, currentProfile, switchProfile, deleteProfile } from '../store.js';
 import { showOnboarding } from '../ui/onboard.js';
+import { confirmDialog } from '../ui/confirm.js';
 import { icon } from '../ui/icons.js';
 import { esc } from '../ui/md.js';
 import { toast } from '../ui/fx.js';
@@ -79,8 +80,12 @@ export function renderDashboard(app) {
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button class="btn btn-ghost btn-sm" id="exp">${icon('download', 14)} Export</button>
             <label class="btn btn-ghost btn-sm">${icon('upload', 14)} Import<input type="file" id="imp" accept="application/json" hidden/></label>
-            <button class="btn btn-ghost btn-sm" id="rst" style="color:var(--red)">${icon('reset', 14)} Reset</button>
           </div>
+        </div>
+        <div class="dcard reset-card">
+          <h3>Start over</h3>
+          <p>Clear all your XP, solved problems, badges, streak and saved code so you can solve everything again from scratch.</p>
+          <button class="btn btn-danger" id="rst" style="width:100%">${icon('reset', 17)} Reset all progress</button>
         </div>
       </div>
       <div>
@@ -128,8 +133,12 @@ export function renderDashboard(app) {
       try { importProgress(await f.text()); toast(`${icon('check', 16)} Progress imported`); draw(); }
       catch (err) { toast(`${icon('alert', 16)} ${esc(err.message)}`); }
     });
-    app.querySelector('#rst').addEventListener('click', () => {
-      if (confirm(`Reset ALL of ${esc(st.name || 'this learner')}'s progress and saved code back to zero? This cannot be undone.`)) { resetProgress(); draw(); }
+    app.querySelector('#rst').addEventListener('click', async () => {
+      const ok = await confirmDialog({ title: 'Reset all progress?', body: `All of ${esc(st.name || 'this learner')}'s XP, solved problems, badges, streak and saved code will go back to zero. Tip: use Export first if you want a backup.`, ok: 'Yes, reset everything', danger: true });
+      if (!ok) return;
+      resetProgress();
+      draw();
+      toast(`${icon('reset', 16)} Progress reset — every problem is unsolved again`);
     });
   };
   draw();

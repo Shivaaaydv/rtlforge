@@ -208,4 +208,12 @@ export function resetProgress() {
   state = blank(currentProfile()?.name || '');
   save();
 }
+export function resetProblem(id) {
+  delete state.solved[id];
+  delete state.attempts[id];
+  delete state.viewed[id];
+  state.history = state.history.filter((h) => h.id !== id);
+  clearDraft(id);
+  save();
+}
 export { TRACKS };
