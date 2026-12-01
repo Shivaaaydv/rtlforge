@@ -62,7 +62,7 @@ export function createEditor(parent, doc, { onChange, onRun, onSubmit } = {}) {
         ]),
         errField,
         EditorView.updateListener.of((u) => { if (u.docChanged) onChange?.(u.state.doc.toString()); }),
-        EditorView.theme({ '&': { height: '100%', backgroundColor: '#fff' }, '.cm-content': { padding: '10px 0' } }),
+        EditorView.theme({ '&': { height: '100%', backgroundColor: '#fff' }, '.cm-content': { padding: '10px 0' }, '.cm-scroller': { fontSize: '15px' } }),
       ],
     }),
   });

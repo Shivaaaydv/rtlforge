@@ -13,7 +13,9 @@ import { renderProblem } from './pages/problem.js';
 import { renderPlayground } from './pages/playground.js';
 import { renderDashboard } from './pages/dashboard.js';
 import { renderReference } from './pages/reference.js';
-import { onChange, level, xp, streak } from './store.js';
+import { onChange, level, xp, streak, hasProfile, currentProfile, listProfiles, switchProfile } from './store.js';
+import { showOnboarding } from './ui/onboard.js';
+import { esc } from './ui/md.js';
 import { icon } from './ui/icons.js';
 import { warm } from './runner.js';
 
@@ -48,17 +50,52 @@ function route() {
   app.innerHTML = `<div class="container" style="padding:100px 0;text-align:center"><h1>404 — net not found</h1><p class="muted">This signal isn't connected to anything.</p><a class="btn btn-primary" href="#/">Back home</a></div>`;
 }
 
+const initials = (n) => (n || '?').trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+
 function updateChip() {
+  const chip = document.getElementById('xpChip');
+  if (!hasProfile()) { chip.innerHTML = `<span class="lvl">${icon('zap', 13)}</span><span class="xtxt">Get started</span>`; return; }
   const l = level();
   const s = streak();
-  document.getElementById('xpChip').innerHTML = `<span class="lvl">${l.n}</span>${xp()} XP${s ? ` <span class="fire">${icon('flame', 14)}</span>${s}` : ''}`;
+  chip.innerHTML = `<span class="lvl" title="Level ${l.n}">${esc(initials(currentProfile()?.name))}</span><span class="xtxt">${xp()} XP${s ? ` <span class="fire">${icon('flame', 14)}</span>${s}` : ''}</span>`;
 }
+
+function renderMenu() {
+  const drop = document.getElementById('pdrop');
+  const cp = currentProfile();
+  const l = level();
+  drop.innerHTML = `
+    <div class="pd-head"><span class="lvl big">${esc(initials(cp?.name))}</span><div><b>${esc(cp?.name || '')}</b><span>Level ${l.n} · ${l.title}</span></div></div>
+    <a href="#/dashboard">${icon('chart', 16)} My dashboard</a>
+    ${listProfiles().filter((p) => p.id !== cp?.id).map((p) => `<button data-switch="${p.id}"><span class="lvl sm">${esc(initials(p.name))}</span> Switch to ${esc(p.name)}</button>`).join('')}
+    <button data-new>${icon('sparkle', 16)} New learner (start from scratch)</button>`;
+}
+const pdrop = document.getElementById('pdrop');
+const toggleMenu = (show) => {
+  pdrop.hidden = !show;
+  document.getElementById('xpChip').setAttribute('aria-expanded', String(show));
+};
+document.getElementById('xpChip').addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (!hasProfile()) { showOnboarding(); return; }
+  renderMenu();
+  toggleMenu(pdrop.hidden);
+});
+pdrop.addEventListener('click', (e) => {
+  const b = e.target.closest('button, a');
+  if (!b) return;
+  toggleMenu(false);
+  if (b.dataset.switch) { switchProfile(b.dataset.switch); route(); }
+  if (b.dataset.new !== undefined) showOnboarding({ allowClose: true });
+});
+document.addEventListener('click', (e) => { if (!e.target.closest('#pmenu')) toggleMenu(false); });
 
 document.getElementById('burger').addEventListener('click', () => document.getElementById('navLinks').classList.toggle('open'));
 window.addEventListener('hashchange', route);
 onChange(updateChip);
 updateChip();
 route();
+if (!hasProfile()) setTimeout(() => showOnboarding(), 350);
 // spin up the simulator worker early so the first Run is instant
 setTimeout(warm, 400);
 

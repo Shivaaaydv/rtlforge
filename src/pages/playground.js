@@ -4,6 +4,7 @@ import { icon } from '../ui/icons.js';
 import { esc } from '../ui/md.js';
 import { call } from '../runner.js';
 import { toast } from '../ui/fx.js';
+import { getPlayground, setPlayground } from '../store.js';
 
 export const EXAMPLES = {
   'Counter + testbench': `// A 4-bit counter and a self-checking testbench.
@@ -181,7 +182,7 @@ export function renderPlayground(app) {
   let code = null;
   const m = location.hash.match(/[?&]code=([^&]+)/);
   if (m) { try { code = dec(m[1]); } catch { /* bad link */ } }
-  if (!code) { try { code = localStorage.getItem('rtlforge.playground'); } catch { /* ignore */ } }
+  if (!code) code = getPlayground();
   if (!code) code = EXAMPLES['Counter + testbench'];
 
   app.innerHTML = `
@@ -208,7 +209,7 @@ export function renderPlayground(app) {
   const $ = (s) => app.querySelector(s);
   let tab = 'console', last = null, selected = null, waveCtl = null, running = false;
   const ed = createEditor($('#editor'), code, {
-    onChange: (c) => { try { localStorage.setItem('rtlforge.playground', c); } catch { /* ignore */ } },
+    onChange: (c) => setPlayground(c),
     onRun: () => run(),
   });
   $('#ex').addEventListener('change', (e) => {

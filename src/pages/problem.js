@@ -1,5 +1,5 @@
 import { PROBLEMS, byId, trackById } from '../data/index.js';
-import { getDraft, setDraft, clearDraft, recordSubmission, markViewed, isSolved, getState, level } from '../store.js';
+import { getDraft, setDraft, clearDraft, recordSubmission, markViewed, isSolved, getState, level, profileId } from '../store.js';
 import { icon } from '../ui/icons.js';
 import { md, esc, highlight } from '../ui/md.js';
 import { blockDiagram, gateSymbol, muxSymbol, dffSymbol, fsmDiagram } from '../ui/diagrams.js';
@@ -183,13 +183,14 @@ export function renderProblem(app, id) {
   }
 
   // ---------------- editor ----------------
+  const owner = profileId();
   const initial = getDraft(p.id) ?? p.starter;
   let saveTimer;
   const ed = createEditor($('#editor'), initial, {
     onChange: (code) => {
       clearTimeout(saveTimer);
       $('#saved').textContent = 'editing…';
-      saveTimer = setTimeout(() => { setDraft(p.id, code); $('#saved').textContent = 'saved'; }, 500);
+      saveTimer = setTimeout(() => { if (profileId() === owner) setDraft(p.id, code); $('#saved').textContent = 'saved'; }, 500);
     },
     onRun: () => go('run'),
     onSubmit: () => go('submit'),
@@ -347,7 +348,7 @@ export function renderProblem(app, id) {
     window.removeEventListener('keydown', keyHandler);
     clearTimeout(saveTimer);
     const code = ed.get();
-    if (code !== p.starter) setDraft(p.id, code);
+    if (code !== p.starter && profileId() === owner) setDraft(p.id, code);
     waveCtl?.destroy?.();
     ed.view.destroy();
   };

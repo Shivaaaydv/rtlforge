@@ -1,5 +1,6 @@
 import { PROBLEMS, TRACKS, byId } from '../data/index.js';
-import { getState, xp, level, streak, trackProgress, badges, setName, exportProgress, importProgress, resetProgress, nextUnsolved } from '../store.js';
+import { getState, xp, level, streak, trackProgress, badges, setName, exportProgress, importProgress, resetProgress, nextUnsolved, hasProfile, listProfiles, currentProfile, switchProfile, deleteProfile } from '../store.js';
+import { showOnboarding } from '../ui/onboard.js';
 import { icon } from '../ui/icons.js';
 import { esc } from '../ui/md.js';
 import { toast } from '../ui/fx.js';
@@ -30,7 +31,7 @@ export function renderDashboard(app) {
     const tot = { Easy: 0, Medium: 0, Hard: 0 };
     for (const p of PROBLEMS) { tot[p.difficulty]++; if (st.solved[p.id]) by[p.difficulty]++; }
     const attempts = Object.values(st.attempts).reduce((a, b) => a + b, 0);
-    const name = st.name || 'Future Chip Designer';
+    const name = st.name || currentProfile()?.name || 'New Learner';
     const initials = name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 
     // heatmap: last 22 weeks, columns = weeks
@@ -69,6 +70,11 @@ export function renderDashboard(app) {
           ${['Easy', 'Medium', 'Hard'].map((d) => `<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:6px"><span class="diff ${d}">${d}</span><span class="mono muted">${by[d]} / ${tot[d]}</span></div><div class="bar"><i style="width:${(by[d] / tot[d]) * 100}%"></i></div></div>`).join('')}
         </div>
         <div class="dcard">
+          <h3>Learners on this device</h3>
+          <div class="learners">${listProfiles().map((lp) => `<div class="learner ${lp.id === currentProfile()?.id ? 'cur' : ''}"><span class="lvl sm">${esc(lp.name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase())}</span><div><b>${esc(lp.name)}</b><span class="m">${lp.id === currentProfile()?.id ? 'Active now' : 'Joined ' + new Date(lp.created).toLocaleDateString()}</span></div><div class="act">${lp.id === currentProfile()?.id ? '' : `<button class="btn btn-ghost btn-xs" data-sw="${lp.id}">Switch</button>`}<button class="icon-btn" data-del="${lp.id}" title="Delete this learner">${icon('x', 15)}</button></div></div>`).join('') || '<p class="muted" style="margin:0">No learner profile yet.</p>'}</div>
+          <button class="btn btn-ghost btn-sm" id="newL" style="margin-top:12px;width:100%">${icon('sparkle', 15)} New learner — start from scratch</button>
+        </div>
+        <div class="dcard">
           <h3>Backup</h3>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button class="btn btn-ghost btn-sm" id="exp">${icon('download', 14)} Export</button>
@@ -95,6 +101,15 @@ export function renderDashboard(app) {
     </div>
     ${footer()}`;
 
+    app.querySelector('#newL').addEventListener('click', () => showOnboarding({ allowClose: true }));
+    app.querySelectorAll('[data-sw]').forEach((b) => b.addEventListener('click', () => { switchProfile(b.dataset.sw); draw(); toast(`${icon('check', 16)} Switched to ${esc(currentProfile().name)}`); }));
+    app.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => {
+      const lp = listProfiles().find((x) => x.id === b.dataset.del);
+      if (!lp || !confirm(`Delete ${lp.name}'s profile and all their progress on this device? This cannot be undone.`)) return;
+      deleteProfile(lp.id);
+      if (!hasProfile()) { showOnboarding(); }
+      draw();
+    }));
     app.querySelector('#rename').addEventListener('click', () => {
       const n = prompt('Your display name:', st.name || '');
       if (n !== null) { setName(n.trim()); draw(); }
@@ -114,7 +129,7 @@ export function renderDashboard(app) {
       catch (err) { toast(`${icon('alert', 16)} ${esc(err.message)}`); }
     });
     app.querySelector('#rst').addEventListener('click', () => {
-      if (confirm('Reset ALL progress and saved code? This cannot be undone.')) { resetProgress(); draw(); }
+      if (confirm(`Reset ALL of ${esc(st.name || 'this learner')}'s progress and saved code back to zero? This cannot be undone.`)) { resetProgress(); draw(); }
     });
   };
   draw();

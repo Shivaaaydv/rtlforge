@@ -1,44 +1,118 @@
 import { PROBLEMS, TRACKS, byId, problemsOf } from './data/index.js';
 
-const KEY = 'rtlforge.v1';
 const listeners = new Set();
+const PKEY = 'rtlforge.profiles';
 
-const blank = () => ({ name: '', solved: {}, attempts: {}, viewed: {}, activity: {}, history: [], created: Date.now() });
+const blank = (name = '') => ({ name, solved: {}, attempts: {}, viewed: {}, activity: {}, history: [], created: Date.now() });
+
+const ls = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch { /* storage unavailable */ } },
+  del(k) { try { localStorage.removeItem(k); } catch { /* ignore */ } },
+};
+
+// ---- learner profiles (several people can share one device) ----
+function loadProfiles() {
+  try {
+    const raw = ls.get(PKEY);
+    if (raw) return JSON.parse(raw);
+  } catch { /* fall through */ }
+  const pr = { current: null, list: [] };
+  // migrate progress saved by v1 (single learner) into a first profile
+  const old = ls.get('rtlforge.v1');
+  if (old) {
+    try {
+      const st = JSON.parse(old);
+      const id = 'p' + Date.now().toString(36);
+      pr.list.push({ id, name: st.name || 'Learner', created: st.created || Date.now() });
+      pr.current = id;
+      ls.set(`rtlforge.state.${id}`, old);
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('rtlforge.draft.') && k.split('.').length === 3) ls.set(`rtlforge.d.${id}.${k.split('.')[2]}`, ls.get(k));
+      }
+      const pg = ls.get('rtlforge.playground');
+      if (pg) ls.set(`rtlforge.pg.${id}`, pg);
+    } catch { /* ignore broken data */ }
+    ls.set(PKEY, JSON.stringify(pr));
+  }
+  return pr;
+}
+let profiles = loadProfiles();
+const saveProfiles = () => ls.set(PKEY, JSON.stringify(profiles));
+const pid = () => profiles.current || 'guest';
 
 function load() {
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return blank();
-    return { ...blank(), ...JSON.parse(raw) };
-  } catch { return blank(); }
+  if (!profiles.current) return blank();
+  const raw = ls.get(`rtlforge.state.${profiles.current}`);
+  if (!raw) return blank(currentProfile()?.name || '');
+  try { return { ...blank(), ...JSON.parse(raw) }; } catch { return blank(); }
 }
 let state = load();
 
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* storage unavailable */ }
+  if (profiles.current) ls.set(`rtlforge.state.${profiles.current}`, JSON.stringify(state));
   for (const f of listeners) f(state);
 }
 export const onChange = (f) => { listeners.add(f); return () => listeners.delete(f); };
 export const getState = () => state;
+
+export const hasProfile = () => !!profiles.current;
+export const listProfiles = () => profiles.list.slice();
+export function currentProfile() { return profiles.list.find((x) => x.id === profiles.current) || null; }
+export function createProfile(name) {
+  const id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const clean = (name || '').trim().slice(0, 40) || 'Learner';
+  profiles.list.push({ id, name: clean, created: Date.now() });
+  profiles.current = id;
+  saveProfiles();
+  state = blank(clean);
+  save();
+  return id;
+}
+export function switchProfile(id) {
+  if (!profiles.list.some((x) => x.id === id)) return;
+  profiles.current = id;
+  saveProfiles();
+  state = load();
+  save();
+}
+export function deleteProfile(id) {
+  const keys = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && (k === `rtlforge.state.${id}` || k.startsWith(`rtlforge.d.${id}.`) || k === `rtlforge.pg.${id}`)) keys.push(k);
+  }
+  keys.forEach((k) => ls.del(k));
+  profiles.list = profiles.list.filter((x) => x.id !== id);
+  if (profiles.current === id) profiles.current = profiles.list[0]?.id || null;
+  saveProfiles();
+  state = load();
+  save();
+}
+export function signOut() {
+  profiles.current = null;
+  saveProfiles();
+  state = blank();
+  for (const f of listeners) f(state);
+}
 
 const today = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
-// ---- drafts ----
-export function getDraft(id) {
-  try { return localStorage.getItem(`rtlforge.draft.${id}`); } catch { return null; }
-}
-export function setDraft(id, code) {
-  try { localStorage.setItem(`rtlforge.draft.${id}`, code); } catch { /* ignore */ }
-}
-export function clearDraft(id) {
-  try { localStorage.removeItem(`rtlforge.draft.${id}`); } catch { /* ignore */ }
-}
+// ---- drafts (per learner) ----
+export const profileId = () => pid();
+export const getDraft = (id) => ls.get(`rtlforge.d.${pid()}.${id}`);
+export const setDraft = (id, code) => ls.set(`rtlforge.d.${pid()}.${id}`, code);
+export const clearDraft = (id) => ls.del(`rtlforge.d.${pid()}.${id}`);
+export const getPlayground = () => ls.get(`rtlforge.pg.${pid()}`);
+export const setPlayground = (code) => ls.set(`rtlforge.pg.${pid()}`, code);
 
 // ---- submissions ----
 export function recordSubmission(id, result) {
+  if (!profiles.current) createProfile('Learner');
   const p = byId.get(id);
   const pass = result.status === 'pass';
   state.attempts[id] = (state.attempts[id] || 0) + 1;
@@ -55,9 +129,15 @@ export function recordSubmission(id, result) {
   return { gained, firstSolve: gained > 0 };
 }
 export function markViewed(id) {
+  if (!profiles.current) createProfile('Learner');
   if (!state.viewed[id]) { state.viewed[id] = Date.now(); save(); }
 }
-export function setName(n) { state.name = n.slice(0, 40); save(); }
+export function setName(n) {
+  state.name = n.slice(0, 40);
+  const cp = currentProfile();
+  if (cp) { cp.name = state.name || cp.name; saveProfiles(); }
+  save();
+}
 
 // ---- derived ----
 export function xp() { return Object.values(state.solved).reduce((s, v) => s + (v.xp || 0), 0); }
@@ -116,13 +196,16 @@ export function exportProgress() {
 export function importProgress(text) {
   const data = JSON.parse(text);
   if (data.app !== 'rtlforge' || !data.state) throw new Error('Not an RTLForge progress file');
+  if (!profiles.current) createProfile(data.state.name || 'Learner');
   state = { ...blank(), ...data.state };
+  setName(state.name || currentProfile().name);
   for (const [id, code] of Object.entries(data.drafts || {})) setDraft(id, code);
   save();
 }
 export function resetProgress() {
   for (const p of PROBLEMS) clearDraft(p.id);
-  state = blank();
+  ls.del(`rtlforge.pg.${pid()}`);
+  state = blank(currentProfile()?.name || '');
   save();
 }
 export { TRACKS };

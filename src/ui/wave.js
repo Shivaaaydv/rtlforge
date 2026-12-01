@@ -59,8 +59,8 @@ export function mountWave(host, opts) {
   let v1 = fullT1, v2 = fullT2;
   let radix = opts.radix || 'hex';
   let cursor = null;
-  const rowH = 30, topPad = 26, axisH = 0;
-  const labelW = Math.min(210, Math.max(90, ...trace.map((t) => (t.label || t.name).length * 7.6 + 30)));
+  const rowH = 34, topPad = 28, axisH = 0;
+  const labelW = Math.min(210, Math.max(90, ...trace.map((t) => (t.label || t.name).length * 8.2 + 30)));
   const badTimes = (opts.samples || []).filter((s) => s.bad);
 
   // per-output mismatch lookup for colouring dut rows
@@ -83,7 +83,7 @@ export function mountWave(host, opts) {
     const plotX = labelW, plotW = w - labelW - 8;
     const X = (t) => plotX + ((t - v1) / (v2 - v1)) * plotW;
     ctx.clearRect(0, 0, w, h);
-    ctx.font = '12px "JetBrains Mono", monospace';
+    ctx.font = '13px "JetBrains Mono", monospace';
     ctx.textBaseline = 'middle';
 
     // time grid
@@ -98,7 +98,7 @@ export function mountWave(host, opts) {
       const x = Math.round(X(t)) + 0.5;
       ctx.strokeStyle = C.grid; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(x, topPad - 6); ctx.lineTo(x, h); ctx.stroke();
-      ctx.fillStyle = C.axis; ctx.font = '10.5px "JetBrains Mono", monospace';
+      ctx.fillStyle = C.axis; ctx.font = '11.5px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
       ctx.fillText(String(Math.round(t * 100) / 100), x, 10);
     }
@@ -119,17 +119,17 @@ export function mountWave(host, opts) {
       const hi = y0 + 7, lo = y0 + rowH - 7;
       // label
       ctx.textAlign = 'left';
-      ctx.font = '600 12px "JetBrains Mono", monospace';
+      ctx.font = '600 13px "JetBrains Mono", monospace';
       const kindCol = tr.kind === 'in' ? C.in : tr.kind === 'clk' ? C.clk : tr.kind === 'dut' ? (badByOut[tr.name] ? C.bad : C.ref) : C.ref;
       ctx.fillStyle = kindCol;
       ctx.fillRect(10, mid - 7, 3, 14);
       ctx.fillStyle = C.text;
       let lab = tr.label || tr.name;
-      const maxChars = Math.floor((labelW - 30) / 7.4);
+      const maxChars = Math.floor((labelW - 30) / 8);
       if (lab.length > maxChars) lab = '…' + lab.slice(-(maxChars - 1));
       ctx.fillText(lab, 20, mid - (cursor !== null ? 5 : 0));
       if (cursor !== null) {
-        ctx.font = '11px "JetBrains Mono", monospace';
+        ctx.font = '12px "JetBrains Mono", monospace';
         ctx.fillStyle = C.muted;
         ctx.fillText('= ' + fmt(valueAt(tr.wave, cursor), radix), 20, mid + 8);
       }
@@ -182,9 +182,9 @@ export function mountWave(host, opts) {
           const label = fmt(v, radix);
           const room = xb - xa - 2 * e - 4;
           if (room > 10) {
-            ctx.font = '600 11px "JetBrains Mono", monospace';
+            ctx.font = '600 12px "JetBrains Mono", monospace';
             let s = label;
-            const cw = 6.8;
+            const cw = 7.4;
             if (s.length * cw > room) s = s.slice(0, Math.max(1, Math.floor(room / cw) - 1)) + '…';
             ctx.fillStyle = isX ? C.x : bad ? C.bad : tr.kind === 'in' ? '#1d3f8f' : '#05603a';
             ctx.textAlign = 'center';
